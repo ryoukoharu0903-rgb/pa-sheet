@@ -136,7 +136,12 @@ const stand=(k,x)=>s.mb.filter(m=>m!==x&&m.part!=='ドラム'&&m.k===k).length;
 function clearAt(k){s.amps[k]='';const q=s.pos[k];q.mic=0;q.lv={};q.lvx=''}
 function keysFor(){const m=s.mb.find(m=>m.part==='キーボード');if(m){if(!s.keys.on||s.keys.k!==m.k){s.keys={on:1,k:m.k,t:''}}}else s.keys.on=0}
 function fit4(m){if(stand(m.k,m))return;const W={'ベース':['hk'],'ギター':['ms','jc'],'リード':['ms','jc'],'バッキング':['jc','ms']}[m.part]||[],now=s.amps[m.k];if(W.includes(now))return;const free=W.find(a=>!Object.values(s.amps).includes(a));s.amps[m.k]=free||''}
-function changed(m,w,prev){if(w==='s')return;if(w==='part'&&m.part==='なし'&&!m.s)m.s=s.mb.some(x=>x.s==='main')?'cho':'main';if(w==='k'){if(!stand(prev,m)){if(!stand(m.k,m)){[s.amps[prev],s.amps[m.k]]=[s.amps[m.k],s.amps[prev]];const a=s.pos[prev],b=s.pos[m.k];for(const f of ['lv','lvx'])[a[f],b[f]]=[b[f],a[f]]}}}
+/* ベーアンはベースの人と同じ場所に置く。その場所にあったアンプとは入れ替える */
+function bassAmp(m,w,was){const b=s.mb.find(x=>x.part==='ベース');if(!b)return;const o=[...'LCR'].find(k=>s.amps[k]==='hk');
+if(o){if(m===b&&o!==b.k)[s.amps[o],s.amps[b.k]]=[s.amps[b.k],s.amps[o]]}else if(w==='part'&&(!s.amps[b.k]||!stand(b.k,b)))s.amps[b.k]='hk';
+if(w==='part'&&m===b)for(const a of ['ms','jc'])if(Object.values(was).includes(a)&&!Object.values(s.amps).includes(a)){const g=s.mb.find(x=>['リード','バッキング'].includes(x.part)&&!s.amps[x.k]);if(g)s.amps[g.k]=a}}
+function changed(m,w,prev){const was={...s.amps};change1(m,w,prev);if(w!=='s')bassAmp(m,w,was)}
+function change1(m,w,prev){if(w==='s')return;if(w==='part'&&m.part==='なし'&&!m.s)m.s=s.mb.some(x=>x.s==='main')?'cho':'main';if(w==='k'){if(!stand(prev,m)){if(!stand(m.k,m)){[s.amps[prev],s.amps[m.k]]=[s.amps[m.k],s.amps[prev]];const a=s.pos[prev],b=s.pos[m.k];for(const f of ['lv','lvx'])[a[f],b[f]]=[b[f],a[f]]}}}
 else{if(m.part==='ドラム'){if(!stand(m.k,m))clearAt(m.k)}else fit4(m)}if(m.part==='キーボード'||prev==='キーボード')keysFor()}
 const act={pos(d){cur=d.v},amp(d){const o=[...'LCR'].find(k=>k!==d.k&&d.v&&s.amps[k]===d.v);if(o)s.amps[o]=s.amps[d.k];s.amps[d.k]=d.v},gon(d){s[d.k].on=+d.v},gat(d){const e=s[d.k];e.k=d.v;delete e.x;delete e.y;delete e.o},addx(d){s[d.v].push(d.v==='xa'?{t:'',k:'R'}:d.v==='mb'?{t:'',part:['バッキング','リード','ベース'].find(p=>!s.mb.some(m=>m.part===p))||'アコギ',s:'',k:[...'CLR'].find(k=>s.pos[k].part==='なし')||'L'}:{t:'',k:'C',role:'etc'});if(d.v==='mb')fit4(s.mb.at(-1))},rmx(d){const [m]=s[d.v].splice(d.i,1);if(d.v==='mb'){if(m.part!=='ドラム'&&!stand(m.k))clearAt(m.k);if(m.part==='キーボード')keysFor()}},atx(d){const e=s[d.v][d.i];e.k=d.k;delete e.x;delete e.y;delete e.o},
 lv(d){const l=s.pos[cur].lv;l[d.n]===d.v?delete l[d.n]:l[d.n]=d.v},
@@ -151,8 +156,8 @@ fl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;con
 const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const {d,n}=drag;drag=null;if(n&&e.type==='pointerup'){const q=d==='keys'?s.keys:s[d.slice(0,2)][+d.slice(2)];stale();
 if(s.fm&&d[0]==='e'){const P=layout(true),o=P[d],k=zone(n[0]),p=q.k;s.ex.forEach((m,i)=>{if(m.x==null)[m.x,m.y]=P['ex'+i]});
 /* 別の場所まで動かしたら「場所」の欄も合わせる */
-if(k!==zone(o[0])&&k!==p){if(!stand(p,q)&&!stand(k,q)){const a=s.pos[p],b=s.pos[k];for(const f of ['lv','lvx'])[a[f],b[f]]=[b[f],a[f]]}q.k=k}[q.x,q.y]=n;q.o=Date.now()}
-else{[q.x,q.y]=n;q.o=Date.now();q.k=zone(q.x)}}keep(all);save()};
+if(k!==zone(o[0])&&k!==p){if(!stand(p,q)&&!stand(k,q)){const a=s.pos[p],b=s.pos[k];for(const f of ['lv','lvx'])[a[f],b[f]]=[b[f],a[f]]}q.k=k;bassAmp(q,'k')}[q.x,q.y]=n;q.o=Date.now()}
+else{[q.x,q.y]=n;q.o=Date.now();q.k=zone(q.x);if(d[0]==='e')bassAmp(q,'k')}}keep(all);save()};
 fl.addEventListener('pointerup',drop);fl.addEventListener('pointercancel',drop);
 document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.w)return;const o=MM(d.m),prev=o[d.w];o[d.w]=e.target.value;if(d.m[0]==='m')changed(o,d.w,prev);if(d.w==='k'){delete o.x;delete o.y;delete o.o}keep(all);save()});
 document.addEventListener('input',e=>{stale();const d=e.target.dataset,v=e.target.value;if(d.f)s[d.f]=v;else if(d.y)s[d.y].t=v;else if(d.x==='mb'||d.x==='mbn'){s.mb[d.i][d.x==='mb'?'t':'n']=v;seat();draw()}else if(d.x){s[d.x][d.i].t=v;draw()}else if(d.q){s.pos[d.k][d.q]=v;draw()}else if(d.s){s.songs[d.i][d.s]=v;}tot();save()});
