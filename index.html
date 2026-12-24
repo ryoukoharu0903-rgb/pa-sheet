@@ -55,7 +55,9 @@ const SRC=[['BaVo','ベースの声'],['Vo','ボーカル'],['GtVo','ギター�
 const p=(part,name,mic)=>({part,name,mic,role:mic?'main':'cho',lv:{},lvx:''});
 const fresh=()=>({band:'',date:'',slot:'',extra:'',out:'',gear:'',songs:[{t:'',r:'',m:''}],amps:{L:'hk',C:'jc',R:'ms'},xa:[],xm:[],ex:[],mb:[{t:'',part:'ベース',s:'',k:'L'},{t:'',part:'バッキング',s:'main',k:'C'},{t:'',part:'リード',s:'',k:'R'},{t:'',part:'ドラム',s:'',k:'L'}],sync:{on:0,k:'D',t:''},keys:{on:0,k:'R',t:''},se:{on:0,t:''},pos:{L:p('ベース','',0),C:p('ボーカル','',1),R:p('ギター','',0),D:p('ドラム','',0)}});
 /* メンバー一覧から立ち位置を決める。同じ場所の2人目からは、指で動かせる人になる */
-function seat(){const L=s.mb.filter(m=>m.part!=='ドラム'),dr=s.mb.find(m=>m.part==='ドラム'),used=[];for(const k of 'LCR'){const m=L.find(m=>m.k===k);if(m)used.push(m);s.pos[k].name=m?m.t:'';s.pos[k].part=m?sn(m):'なし';s.pos[k].mic=m&&m.s?1:0;s.pos[k].role=m?.s||'cho'}s.pos.D.name=dr?dr.t:'';s.pos.D.part=dr?'ドラム':'なし';if(!dr)noD();s.pos.D.mic=dr&&dr.s?1:0;s.pos.D.role=dr?.s||'cho';s.ex=L.filter(m=>!used.includes(m))}
+function seat(){const L=s.mb.filter(m=>m.part!=='ドラム'),dr=s.mb.find(m=>m.part==='ドラム'),used=[];for(const k of 'LCR'){const m=L.find(m=>m.k===k);if(m)used.push(m);s.pos[k].name=m?m.t:'';s.pos[k].part=m?sn(m):'なし';s.pos[k].mic=m&&m.s?1:0;s.pos[k].role=m?.s||'cho'}s.pos.D.name=dr?dr.t:'';s.pos.D.part=dr?'ドラム':'なし';if(!dr)noD();s.pos.D.mic=dr&&dr.s?1:0;s.pos.D.role=dr?.s||'cho';s.fm=L.length>3?1:0;s.ex=s.fm?L.sort((a,b)=>'LCR'.indexOf(a.k)-'LCR'.indexOf(b.k)):L.filter(m=>!used.includes(m))}
+/* フロントが4人以上(s.fm)のときは、全員をs.exに入れて1人ずつ動かせるようにする。最初は等間隔 */
+const pm=k=>s.pos[k].mic&&(k==='D'||!s.fm),exAt=(e,i)=>!s.fm?[X[e.k]+(e.k==='R'?-66:66),227]:s.ex.some(m=>m.x!=null)?[X[e.k],227]:[Math.round(400*(i+.5)/s.ex.length),227];
 /* いる人の場所だけ */
 const on4=q=>[...q].filter(k=>k!=='D'||s.pos.D.part!=='なし'),here=k=>s.pos[k].part!=='なし';
 const src=()=>[...SRC.slice(0,-1),...(s.keys.on?[['Key']]:[]),...(s.sync.on?[['同期']]:[]),SRC.at(-1)];
@@ -80,28 +82,28 @@ const drums=(x,y)=>`<g stroke="#1b1512" stroke-width="1.5"><path d="M${x-52} ${y
 const MARK='<circle r="11" fill="#fff" stroke="#1b1512" stroke-width="1.5"/><path d="M-6 0h12M0 -6v12M-4 -2.5l-2.5 2.5l2.5 2.5M4 -2.5l2.5 2.5l-2.5 2.5M-2.5 -4l2.5 -2.5l2.5 2.5M-2.5 4l2.5 2.5l2.5 -2.5" fill="none" stroke="#1b1512" stroke-width="1.5"/>';
 /* 置き場所の計算。動かせる物(追加アンプとキーボード)は、ほかの物と重ならない一番近い場所に置く。free=trueは画面用で、指で動かした物は重なっていてもそのまま */
 const tw=(t,z)=>[...String(t)].reduce((a,c)=>a+(c.charCodeAt(0)<256?.57:1)*z,0);
-const nmics=k=>s.pos[k].mic+s.xm.filter(m=>m.k===k).length;
+const nmics=k=>(pm(k)?1:0)+s.xm.filter(m=>m.k===k).length;
 function micAt(k){const n=nmics(k),sy=s.sync.on&&s.sync.k===k,w=Math.min(sy?34:46,(sy?56:92)/(n-1||1)),h=Math.min(38,60/(n-1||1));return Array.from({length:n},(_,i)=>k==='D'?[268,42+(i-(n-1)/2)*h]:[X[k]+(sy?18:0)+(i-(n-1)/2)*w,297])}
 function layout(free){const B=here('D')?[[122,2,232,99]]:[];
-for(const k of 'LCR'){if(s.amps[k]){const y=k==='C'?182:166;B.push([X[k]-35,y-68,X[k]+35,y+19])}if(!here(k))continue;const w=Math.max(tw([...(s.pos[k].name||s.pos[k].part)].slice(0,8).join(''),15),tw(s.pos[k].part,13))/2+2;B.push([X[k]-w,214,X[k]+w,244])}
+for(const k of 'LCR'){if(s.amps[k]){const y=k==='C'?182:166;B.push([X[k]-35,y-68,X[k]+35,y+19])}if(!here(k)||s.fm)continue;const w=Math.max(tw([...(s.pos[k].name||s.pos[k].part)].slice(0,8).join(''),15),tw(s.pos[k].part,13))/2+2;B.push([X[k]-w,214,X[k]+w,244])}
 for(const k of 'LCRD')for(const [x,y] of micAt(k))B.push(k==='D'?[242,y-14,326,y+22]:[x-15,273,x+15,336]);
 if(s.sync.on)B.push(s.sync.k==='D'?[36,34,84,78]:[X[s.sync.k]-67,290,X[s.sync.k]-22,336]);
-const I=[...s.ex.map((e,i)=>({id:'ex'+i,e,x:e.x??X[e.k]+(e.k==='R'?-66:66),y:e.y??227,b:[Math.max(tw([...(e.t||sn(e))].slice(0,8).join(''),15),e.t?tw(sn(e),13):0)/2+3,14,e.t?19:5]})),...s.ex.map((m,i)=>[m,i]).filter(([m])=>m.s).map(([m,i])=>({id:'mm'+i,e:{},x:0,y:0,b:[15,24,39]})),...s.xa.map((a,i)=>({id:'xa'+i,e:a,x:a.x??X[a.k]+(a.k==='R'?-66:66),y:a.y??(a.k==='C'?182:166),b:[31,43,18]})),...(s.keys.on?[{id:'keys',e:s.keys,x:s.keys.x??X[s.keys.k],y:s.keys.y??247,b:[40,2,20]}]:[])].sort((a,b)=>(a.e.o||0)-(b.e.o||0)),out={};
-for(let {id,e,x,y,b:[w,u,d]} of I){if(id.startsWith('mm')){const j=id.slice(2),m=s.ex[j],p=out['ex'+j]||[m.x,m.y];x=p[0];y=Math.min(297,p[1]+70)}if(id==='keys'&&e.x==null){const p=out['ex'+s.ex.findIndex(m=>m.part==='キーボード')];if(p){x=p[0];y=Math.min(318,p[1]+22)}}if(free&&e.x!=null){out[id]=[x,y];continue}let best=null,bd=1e9;const go=(a,c)=>{const q=(a-x)**2+(c-y)**2;if(q<bd&&!B.some(r=>a-w<r[2]&&a+w>r[0]&&c-u<r[3]&&c+d>r[1])){bd=q;best=[a,c]}};
+const I=[...s.ex.map((e,i)=>({id:'ex'+i,e,x:e.x??exAt(e,i)[0],y:e.y??227,b:[Math.max(tw([...(e.t||sn(e))].slice(0,8).join(''),15),e.t?tw(sn(e),13):0)/2+3,14,e.t?19:5]})),...s.ex.map((m,i)=>[m,i]).filter(([m])=>m.s).map(([m,i])=>({id:'mm'+i,e:{},x:0,y:0,b:[15,24,39]})),...s.xa.map((a,i)=>({id:'xa'+i,e:a,x:a.x??X[a.k]+(a.k==='R'?-66:66),y:a.y??(a.k==='C'?182:166),b:[31,43,18]})),...(s.keys.on?[{id:'keys',e:s.keys,x:s.keys.x??X[s.keys.k],y:s.keys.y??247,b:[40,2,20]}]:[])].sort((a,b)=>(a.e.o||0)-(b.e.o||0)),out={};
+for(let {id,e,x,y,b:[w,u,d]} of I){if(id.startsWith('mm')){const j=id.slice(2),m=s.ex[j],p=out['ex'+j]||[m.x,m.y];x=p[0];y=Math.min(297,p[1]+70)}if(id==='keys'&&e.x==null){const p=out['ex'+s.ex.findIndex(m=>m.part==='キーボード')];if(p){x=p[0];y=Math.min(318,p[1]+22)}}if(free&&e.x!=null){out[id]=[x,y];continue}const O=free&&s.fm&&id.startsWith('ex')?[...B,...I.filter(q=>q.id.startsWith('ex')&&q.e.x!=null).map(q=>[q.x-q.b[0],q.y-q.b[1],q.x+q.b[0],q.y+q.b[2]])]:B;let best=null,bd=1e9;const go=(a,c)=>{const q=(a-x)**2+(c-y)**2;if(q<bd&&!O.some(r=>a-w<r[2]&&a+w>r[0]&&c-u<r[3]&&c+d>r[1])){bd=q;best=[a,c]}};
 if(x-w>=3&&x+w<=397&&y-u>=3&&y+d<=340)go(x,y);if(bd)for(let c=3+u;c<=340-d;c+=3)for(let a=3+w;a<=397-w;a+=3)go(a,c);
 const p=out[id]=best||[x,y];B.push([p[0]-w-1,p[1]-u-1,p[0]+w+1,p[1]+d+1])}return out}
 function stage(){const LO=layout(true);const T=(x,y,t,z=14,e='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-weight="700" fill="#1b1512" ${e}>${esc(t)}</text>`,cut=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('')+'…':t;
 let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 382" width="400" height="382" font-family="Zen Kaku Gothic New,Hiragino Sans,Noto Sans CJK JP,sans-serif"><rect width="400" height="382" fill="#dca56f"/>`;
 const nm=(k,x,y)=>{const q=s.pos[k];return q.part==='なし'?'':T(x,y,cut(q.name||q.part,8),15)+(q.name?T(x,y+15,cut(q.part,8),13,'fill-opacity=".8"'):'')};
 if(here('D'))o+=drums(178,62)+nm('D',178,80);
-for(const k of 'LCR')o+=nm(k,X[k],227);
-const mv=(d,x,y,w,up,dn,g)=>d?`<g data-d="${d}" data-x="${x}" data-y="${y}">${g}<rect x="${x-w}" y="${y-up}" width="${w*2}" height="${up+dn}" fill="#fff" fill-opacity="0"/><g transform="translate(${Math.min(386,x+w)} ${Math.max(13,y-up)})">${MARK}</g></g>`:g;
+if(!s.fm)for(const k of 'LCR')o+=nm(k,X[k],227);
+const mv=(d,x,y,w,up,dn,g)=>d?`<g data-d="${d}" data-x="${x}" data-y="${y}">${g}<rect x="${x-w}" y="${y-up}" width="${w*2}" height="${up+dn}" fill="#fff" fill-opacity="0"/><g transform="translate(${Math.min(386,x+w)} ${Math.max(13,y-up)})${s.fm&&d[0]==='e'?' scale(.7)':''}">${MARK}</g></g>`:g;
 const fit=(t,w)=>{let z=0,r='';for(const c of t){z+=c.charCodeAt(0)<256?7:13;if(z>w)return r.trimEnd()+'…';r+=c}return r};
 for(const k of 'LCR'){const a=s.amps[k],y=k==='C'?182:166;if(a)o+=`<g transform="translate(${X[k]} ${y})">${amp(a,0,0)}</g>`+T(X[k],y+16,AMP[a],13)}
-s.ex.forEach((e,j)=>{if(e.s){const [a,b]=LO['mm'+j];o+=micPic(a,b,false)+T(a,b+36,SH[e.s],13)}const [x,y]=LO['ex'+j],w=Math.max(24,tw([...(e.t||sn(e))].slice(0,8).join(''),15)/2+14);o+=mv('ex'+j,x,y,w,16,e.t?20:8,T(x,y,cut(e.t||sn(e),8),15)+(e.t?T(x,y+15,cut(sn(e),8),13,'fill-opacity=".8"'):''))});
+s.ex.forEach((e,j)=>{let mc='';if(e.s){const [a,b]=LO['mm'+j];mc=micPic(a,b,false)+T(a,b+36,SH[e.s],13)}const [x,y]=LO['ex'+j],w=Math.max(24,tw([...(e.t||sn(e))].slice(0,8).join(''),15)/2+14);o+=mv('ex'+j,x,y,w,16,e.t?20:8,mc+T(x,y,cut(e.t||sn(e),8),15)+(e.t?T(x,y+15,cut(sn(e),8),13,'fill-opacity=".8"'):''))});
 s.xa.forEach((a,j)=>{const [x,y]=LO['xa'+j];o+=mv('xa'+j,x,y,28,42,3,`<g transform="translate(${x} ${y}) scale(.82)">${amp('ot',0,0)}</g>`+T(x,y+16,fit(a.t||'自前',66),13))});
 const sy=k=>s.sync.on&&s.sync.k===k;
-for(const k of 'LCRD'){const ml=[...(s.pos[k].mic?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],n=ml.length,D=k==='D',y=D?70:320,w=n<2?0:Math.min(D?32:sy(k)?40:50,(D?34:sy(k)?62:92)/(n-1)),c=D?0:X[k]+(sy(k)?12:0);
+for(const k of 'LCRD'){const ml=[...(pm(k)?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],n=ml.length,D=k==='D',y=D?70:320,w=n<2?0:Math.min(D?32:sy(k)?40:50,(D?34:sy(k)?62:92)/(n-1)),c=D?0:X[k]+(sy(k)?12:0);
 const at=micAt(k);ml.forEach((m,i)=>{const [mx,my]=at[i];o+=micPic(mx,my,D)+(D&&n>2?'':T(mx,my+(D?20:36),SH[m.role],13))})}
 if(s.keys.on){const K=s.keys,[cx,y]=LO.keys,x=cx-36;o+=mv('keys',cx,y,39,2,20,`<rect x="${x}" y="${y}" width="72" height="18" rx="2" fill="#24201e"/><rect x="${x+3}" y="${y+4}" width="66" height="12" fill="#fff"/>`+Array.from({length:10},(_,i)=>`<path d="M${x+9+i*6} ${y+4}v12" stroke="#24201e" stroke-width=".7"/>`+(i%7===2||i%7===6?'':`<rect x="${x+7+i*6}" y="${y+4}" width="4" height="7" fill="#24201e"/>`)).join(''))}
 if(s.sync.on){const D=s.sync.k==='D',x=D?60:X[s.sync.k]-49,y=D?58:314;o+=`<rect x="${x-13}" y="${y-20}" width="26" height="18" rx="2" fill="#24201e"/><rect x="${x-10.5}" y="${y-17.5}" width="21" height="13" fill="#9fd8ef"/><path d="M${x-13} ${y-2}h26l4 5h-34z" fill="#c5cbd0" stroke="#24201e"/>`+T(x,y+17,'同期',13)}
@@ -145,7 +147,11 @@ let drag=null;const fl=$('floor');$('hint').querySelector('svg').innerHTML=MARK;
 fl.addEventListener('touchstart',e=>{if(e.target.closest('[data-d]'))e.preventDefault()},{passive:false});
 fl.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-d]');if(!g||drag)return;drag={g,id:e.pointerId,d:g.dataset.d,x:e.clientX,y:e.clientY,z:400/fl.querySelector('svg').getBoundingClientRect().width,o:[+g.dataset.x,+g.dataset.y]};fl.setPointerCapture(e.pointerId)});
 fl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.d.startsWith('xa'),C=(v,l,h)=>Math.round(Math.min(h,Math.max(l,v)));drag.n=[C(drag.o[0]+(e.clientX-drag.x)*drag.z,a?32:41,a?368:359),C(drag.o[1]+(e.clientY-drag.y)*drag.z,a?48:6,a?326:320)];drag.g.setAttribute('transform',`translate(${drag.n[0]-drag.o[0]} ${drag.n[1]-drag.o[1]})`)});
-const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const {d,n}=drag;drag=null;if(n&&e.type==='pointerup'){const q=d==='keys'?s.keys:s[d.slice(0,2)][+d.slice(2)];stale();[q.x,q.y]=n;q.o=Date.now();q.k=zone(q.x)}keep(all);save()};
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const {d,n}=drag;drag=null;if(n&&e.type==='pointerup'){const q=d==='keys'?s.keys:s[d.slice(0,2)][+d.slice(2)];stale();
+if(s.fm&&d[0]==='e'){const P=layout(true),o=P[d],k=zone(n[0]),p=q.k;s.ex.forEach((m,i)=>{if(m.x==null)[m.x,m.y]=P['ex'+i]});
+/* 別の場所まで動かしたら「場所」の欄も合わせる */
+if(k!==zone(o[0])&&k!==p){if(!stand(p,q)&&!stand(k,q)){const a=s.pos[p],b=s.pos[k];for(const f of ['lv','lvx'])[a[f],b[f]]=[b[f],a[f]]}q.k=k}[q.x,q.y]=n;q.o=Date.now()}
+else{[q.x,q.y]=n;q.o=Date.now();q.k=zone(q.x)}}keep(all);save()};
 fl.addEventListener('pointerup',drop);fl.addEventListener('pointercancel',drop);
 document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.w)return;const o=MM(d.m),prev=o[d.w];o[d.w]=e.target.value;if(d.m[0]==='m')changed(o,d.w,prev);if(d.w==='k'){delete o.x;delete o.y;delete o.o}keep(all);save()});
 document.addEventListener('input',e=>{stale();const d=e.target.dataset,v=e.target.value;if(d.f)s[d.f]=v;else if(d.y)s[d.y].t=v;else if(d.x==='mb'||d.x==='mbn'){s.mb[d.i][d.x==='mb'?'t':'n']=v;seat();draw()}else if(d.x){s[d.x][d.i].t=v;draw()}else if(d.q){s.pos[d.k][d.q]=v;draw()}else if(d.s){s.songs[d.i][d.s]=v;}tot();save()});
@@ -159,12 +165,12 @@ return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#fff" s
 let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 350" width="400" height="350" font-family="Hiragino Sans,Noto Sans CJK JP,sans-serif"><rect width="400" height="350" fill="#fff"/><rect x="1" y="1" width="398" height="348" fill="none" stroke="#000" stroke-width="1.5"/>`;
 const nm=(k,y)=>{const q=s.pos[k];return q.part==='なし'?'':T(X[k],y,fit(q.name||q.part,120),15)};
 if(here('D'))o+=box(178,34,92,36,'Dr',18)+T(178,68,fit(s.pos.D.name,130),15);
-for(const k of 'LCR'){if(s.amps[k])o+=ab(X[k],(k==='C'?182:166)-22,68,AMP[s.amps[k]],12);o+=nm(k,230)}
+for(const k of 'LCR'){if(s.amps[k])o+=ab(X[k],(k==='C'?182:166)-22,68,AMP[s.amps[k]],12);if(!s.fm)o+=nm(k,230)}
 s.ex.forEach((e,i)=>{if(e.s){const [a,b]=LO['mm'+i];o+=mic(a,b-6,false)+T(a,b+29,SH[e.s],13)}const [x,y]=LO['ex'+i];o+=T(x,y+3,fit(e.t||sn(e),120),15)});
 s.xa.forEach((a,i)=>{const [x,y]=LO['xa'+i];o+=ab(x,y-14,60,a.t||'自前',11)});
 if(s.keys.on)o+=box(LO.keys[0],LO.keys[1]+9,72,20,'Key');
 if(s.sync.on)o+=s.sync.k==='D'?box(60,48,46,24,'同期'):box(X[s.sync.k]-42,297,38,22,'同期');
-for(const k of 'LCRD'){const D=k==='D',ml=[...(s.pos[k].mic?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],at=micAt(k);
+for(const k of 'LCRD'){const D=k==='D',ml=[...(pm(k)?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],at=micAt(k);
 ml.forEach((m,i)=>{const x=at[i][0],y=at[i][1]-(D?0:6);o+=mic(x,y,D)+(D?T(x+42,y+5,SH[m.role],13):T(x,y+35,SH[m.role],13))})}
 return o+['L','C','R'].map(k=>T(X[k],344,POS[k],12,500)).join('')+'</svg>'}
 /* A4の紙面をキャンバスに描き、1ページのPDFにする。単位はポイント(A4=595x842) */
