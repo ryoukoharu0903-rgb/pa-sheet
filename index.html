@@ -24,8 +24,7 @@ label{display:block;font-weight:700;font-size:15px}label input,label textarea{ma
 <style>.m{display:grid;gap:12px;padding-top:20px!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m input,.m textarea{border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:8px 0;background:none}
 .song{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 40px 40px;gap:0 6px;align-items:center;margin-bottom:10px}.song>b{color:var(--sub)}.song .rq{grid-column:2/4;font-size:16px}.song button{border:0;background:none;padding:0;color:var(--sub);font-size:18px}.song button:disabled{opacity:.25}.song .sy{grid-column:4/6;background:var(--soft);font-size:14px}.song .sy[aria-pressed=true]{background:var(--tape);color:var(--on)}#se{margin-bottom:12px}#se-0[aria-pressed=true]{background:var(--line);color:var(--ink)}.song strong{padding:8px 0}.song [data-s=m]{text-align:center}.bare{border:0;background:none;padding:6px 0;color:var(--tape);justify-self:start}#total{color:var(--sub)}.foot{display:flex;justify-content:space-between;align-items:center}</style>
 <div class="w m" style="padding-top:4px!important">
-<label>バンド名<input id="band" data-f="band" autocomplete="off"></label>
-<div class="two"><label>出演日<input id="date" data-f="date" type="date" autocomplete="off"></label><label>演奏時間<input id="slot" data-f="slot" autocomplete="off" placeholder="40分"></label></div>
+<div class="two" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label>バンド名<input id="band" data-f="band" autocomplete="off"></label><label>演奏時間<input id="slot" data-f="slot" autocomplete="off" placeholder="40分"></label></div>
 </div>
 <style>#panel{padding:12px 0 4px}#panel h2{margin:26px 0 10px;font-size:20px}#panel h2:first-child{margin-top:8px}.ln{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;font-weight:700}.seg:not(.pics){background:var(--soft);border-radius:8px;gap:0}.seg:not(.pics) button{border:0;background:none}.seg:not(.pics) button[aria-pressed=true]{background:var(--tape)}.lvs button{border:0;background:var(--soft)}.lvs button[aria-pressed=true]{background:var(--tape)}
 #panel button[aria-pressed=true]:is([id$="-no"],#keys-0,#sync-0,[id^=amp-][data-v=""]){background:var(--line);border-color:var(--line);color:var(--ink)}
@@ -192,7 +191,7 @@ const H='#efeae6',M='#f5f1ee',on=s.sync.on,W=525,kv=(w,k,t)=>({w,k,t,z:11,b:1}),
 const mem=s.mb.map(m=>[m.t,pn(m)]).map(([n,p])=>n&&p?`${n}(${p})`:n||p).filter(Boolean).join('、');
 const used=s.songs.filter(x=>x.t||x.r||x.mc),G=on?[25,200,215,35,50]:[25,215,235,0,50],src2=src(),lw=(W-60)/src2.length,LVN={10:'小',12:'中',13:'大'};
 const paint=dry=>{let y=32,no=0;const r=(cells,min)=>y=row(y,cells.filter(q=>q.w),min,dry);
-r([kv(350,'バンド名',s.band),kv(175,'出演日',s.date.replaceAll('-','/'))],21);r([kv(350,'メンバー',mem),kv(175,'演奏時間',s.slot)],21);r([kv(350,'SE',s.se.on?'あり':'なし'),kv(175,'同期音源',on?'あり':'なし')],21);y+=7;
+r([kv(350,'バンド名',s.band),kv(175,'演奏時間',s.slot)],21);r([kv(W,'メンバー',mem)],21);r([kv(350,'SE',s.se.on?'あり':'なし'),kv(175,'同期音源',on?'あり':'なし')],21);y+=7;
 r([hd(G[0],''),hd(G[1],'曲名'),hd(G[2],'要望(リバーブ等)'),hd(G[3],'同期'),hd(G[4],'時間(分)')],15);
 if(s.se.on)r([{w:G[0],t:'',fill:M},{w:G[1],t:'SE',z:11,b:1,fill:M},{w:W-G[0]-G[1],t:s.se.t,z:9.5,fill:M}],19);
 for(const x of used){const f=x.mc?M:'';r([{w:G[0],t:x.mc?'':++no,b:1,al:'center',fill:f},{w:G[1],t:x.mc?'MC':x.t,z:11,b:1,fill:f},{w:G[2],t:x.r,z:9.5,fill:f},{w:G[3],t:!x.mc&&x.sy?'○':'',b:1,al:'center',fill:f},{w:G[4],t:x.m,al:'center',fill:f}],19)}
