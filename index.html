@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>PAシート</title>
+<meta name="claude:search" content="ライブハウスに出すPAシートの入力フォーム。下手・センター・上手に置くアンプ、マイクのメイン・コーラス、同期音源、キーボード、返しの大きさをボタンで選ぶとステージの絵に出て、曲順や要望を入れると、配置図つきのPDFができる。セッティングシート、ステージプロット、stage plot、monitor mix sheet。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191411);--ink:light-dark(#1b1512,#f6eee8);--sub:light-dark(#6a5c53,#bfaea3);--line:light-dark(#d9cfc8,#4a3d35);--wood:light-dark(#dca56f,#6d4526);--tape:light-dark(#d9004f,#ff5c93);--on:light-dark(#fff,#240010);--soft:light-dark(#f7efe8,#271f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:auto;padding:0 16px}
+h1{font-size:34px;line-height:1.05;font-weight:900;margin:22px 0 6px}h2{font-size:22px;font-weight:900;margin:36px 0 12px;line-height:1.2}p{margin:0 0 12px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:700}
+button[aria-pressed=true]{background:var(--tape);border-color:var(--tape);color:var(--on)}
+input,textarea,select{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px;-webkit-appearance:none}
+select{-webkit-appearance:auto;appearance:auto}:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+label{display:block;font-weight:700;font-size:15px}label input,label textarea{margin-top:4px;font-weight:500}
+.sub{color:var(--sub);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="w"><h1>PAシート</h1></div>
+<style>#floor{background:var(--wood)}#floor svg{display:block;width:100%;height:auto;max-width:620px;margin:auto;touch-action:manipulation}#hint{display:flex;gap:10px;align-items:center;max-width:728px;margin:10px auto 0;font-size:15px;line-height:1.45;width:calc(100% - 32px)}#hint[hidden]{display:none}#hint svg{flex:none}#floor [data-d]{cursor:grab;touch-action:none}</style>
+<style>.m{display:grid;gap:12px;padding-top:20px!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.m input,.m textarea{border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:8px 0;background:none}
+.song{display:grid;grid-template-columns:20px minmax(0,1fr) 44px 40px 40px;gap:0 6px;align-items:center;margin-bottom:10px}.song>b{color:var(--sub)}.song .rq{grid-column:2/4;font-size:16px}.song button{border:0;background:none;padding:0;color:var(--sub);font-size:18px}.song button:disabled{opacity:.25}.song .sy{grid-column:4/6;background:var(--soft);font-size:14px}.song .sy[aria-pressed=true]{background:var(--tape);color:var(--on)}#se{margin-bottom:12px}#se-0[aria-pressed=true]{background:var(--line);color:var(--ink)}.song strong{padding:8px 0}.song [data-s=m]{text-align:center}.bare{border:0;background:none;padding:6px 0;color:var(--tape);justify-self:start}#total{color:var(--sub)}.foot{display:flex;justify-content:space-between;align-items:center}</style>
+<div class="w m" style="padding-top:4px!important">
+<label>バンド名<input id="band" data-f="band" autocomplete="off"></label>
+<div class="two"><label>出演日<input id="date" data-f="date" type="date"></label><label>演奏時間<input id="slot" data-f="slot" placeholder="40分"></label></div>
+</div>
+<style>#panel{padding:12px 0 4px}#panel h2{margin:26px 0 10px;font-size:20px}#panel h2:first-child{margin-top:8px}.ln{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;font-weight:700}.seg:not(.pics){background:var(--soft);border-radius:8px;gap:0}.seg:not(.pics) button{border:0;background:none}.seg:not(.pics) button[aria-pressed=true]{background:var(--tape)}.lvs button{border:0;background:var(--soft)}.lvs button[aria-pressed=true]{background:var(--tape)}
+#panel button[aria-pressed=true]:is([id$="-no"],#keys-0,#sync-0,[id^=amp-][data-v=""]){background:var(--line);border-color:var(--line);color:var(--ink)}
+#panel .mc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px;font-weight:700}#panel .mc.x{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.mc select{border:0;background:var(--soft);padding:4px 6px;min-height:44px;font-weight:700}.mc>button{border:0;background:none;color:var(--sub);font-size:18px;padding:0}.mc input{grid-column:1/-1}.ex{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;border-top:1px solid var(--line);padding:10px 0}.ex .seg{grid-column:1/-1}.ex>button{border:0;background:none;color:var(--sub);font-size:18px;padding:0}.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.seg button{padding:4px 0;font-size:14px}.top{margin-bottom:16px}.top button{font-size:16px}.pics button{display:grid;justify-items:center;align-content:center;font-size:12px}.pics svg{height:36px;width:100%}#panel h3{font-size:16px;margin:18px 0 8px}
+.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:6px 16px}.lvs div{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,36px);gap:3px;align-items:center;font-size:14px;font-weight:700}.lvs button{padding:0;font-size:14px}</style>
+<section id="panel"><div class="w" id="pn"></div></section>
+
+<div class="w m">
+<h2 style="margin:16px 0 0">曲順</h2><div id="se"></div><div id="songs"></div><div class="foot"><span class="row"><button data-a="add" id="add">+ 曲</button><button data-a="mc" id="mc">+ MC</button></span><span id="total"></span></div>
+<label>要望・持ち込み機材<textarea id="out" data-f="out" rows="2"></textarea></label>
+</div>
+<div class="w"><h2>セット図</h2></div>
+<div id="floor"></div><p id="hint" hidden><svg viewBox="-13 -13 26 26" width="24" height="24" aria-hidden="true"></svg><span>指で動かせます</span></p>
+<style>#send{padding:28px 0 40px}#go{width:100%;min-height:54px;font-size:18px;font-weight:900;background:var(--tape);color:var(--on);border:0}#go:disabled{opacity:.6}#out2{margin-top:14px}#acts{margin-bottom:12px}#acts button{flex:1;min-height:50px}#long{margin:0 0 8px}#pv{display:block;width:100%;border:1px solid var(--line);background:#fff}#msg:empty{display:none}#msg{margin:12px 0 0}#reset{color:var(--sub);font-size:14px;margin-top:8px}</style>
+<section id="send"><div class="w"><button id="go" data-a="go">PDFを作る</button><p id="msg" role="status"></p><div id="out2" hidden><div class="row" id="acts"><button data-a="share" id="share" hidden>LINEなどに送る</button><button data-a="dl" id="dl" hidden>保存する</button></div><p id="long" class="sub" hidden>画像を長押しすると保存できます</p><img id="pv" alt="できあがったPAシート"></div><button class="bare" data-a="reset" id="reset">入力を全部消す</button></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const POS={L:'下手',C:'センター',R:'上手',D:'ドラム'};
+const AMP={ms:'Marshall',jc:'JC-120',hk:'ベーアン'};
+const PARTS=['ボーカル','ギター','ギターボーカル','ベース','ベースボーカル','キーボード'];
+const SRC=[['BaVo','ベースの声'],['Vo','ボーカル'],['GtVo','ギターの声'],['DrVo','ドラムの声'],['Ba','ベース'],['JC','JC-120'],['MS','Marshall'],['H.H','ハイハット'],['Sn','スネア'],['Kick','バスドラム'],['その他','']];
+const p=(part,name,mic)=>({part,name,mic,role:mic?'main':'cho',lv:{},lvx:''});
+const fresh=()=>({band:'',date:'',slot:'',extra:'',out:'',gear:'',songs:[{t:'',r:'',m:''}],amps:{L:'hk',C:'jc',R:'ms'},xa:[],xm:[],sync:{on:0,k:'D',t:''},keys:{on:0,k:'R',t:''},se:{on:0,t:''},pos:{L:p('ベース','',0),C:p('ボーカル','',1),R:p('ギター','',0),D:p('ドラム','',0)}});
+const src=()=>[...SRC.slice(0,-1),...(s.keys.on?[['Key']]:[]),...(s.sync.on?[['同期']]:[]),SRC.at(-1)];
+let s=fresh(),cur='C',arm=0;
+const X={L:68,C:200,R:332};
+const ROLE={main:'メイン',cho:'コーラス',etc:'その他'},SH={main:'Vo',cho:'Cho',etc:'他'};
+const zone=x=>x<134?'L':x>266?'R':'C';
+const vo=k=>{const t=s.pos[k].part;return k==='D'?'DrVo':t==='ギター'?'GtVo':t==='ベース'?'BaVo':t==='キーボード'?'KeyVo':'Vo'};
+
+/* 絵:中心(x), 底辺(y) */
+function amp(k,x,y){const r=(a,b,w,h,f,e='')=>`<rect x="${x+a}" y="${y+b}" width="${w}" height="${h}" rx="2" fill="${f}" ${e}/>`,c=(a,b,R,f,e='')=>`<circle cx="${x+a}" cy="${y+b}" r="${R}" fill="${f}" ${e}/>`;
+if(k==='ms')return r(-30,-64,60,18,'#1d1a19')+r(-26,-60,52,5,'#c9a24a')+[-20,-10,0,10,20].map(a=>c(a,-51,2,'#f3e2b0')).join('')+r(-30,-45,60,45,'#1d1a19')+r(-26,-41,52,37,'#3a3533')+[[-13,-32],[13,-32],[-13,-14],[13,-14]].map(([a,b])=>c(a,b,8,'#262220','stroke="#5a524e"')).join('');
+if(k==='jc')return r(-34,-46,68,46,'#33363a')+r(-31,-43,62,9,'#c5cbd0')+[-24,-15,-6,3,12,21].map(a=>c(a,-38.5,2,'#33363a')).join('')+r(-31,-32,62,28,'#8d959c')+c(-15,-18,11,'#5c646b','stroke="#c5cbd0"')+c(15,-18,11,'#5c646b','stroke="#c5cbd0"');
+if(k==='hk')return r(-27,-66,54,14,'#22252b')+[-18,-6,6,18].map(a=>c(a,-59,2.4,'#dfe4e8')).join('')+r(-27,-51,54,51,'#22252b')+[[-12,-37],[12,-37],[-12,-14],[12,-14]].map(([a,b])=>c(a,b,10,'#dfe4e8','stroke="#8c949b"')+c(a,b,3.5,'#8c949b')).join('');
+if(k==='ot')return r(-30,-48,60,48,'#6b4a8a')+r(-26,-44,52,8,'#e6d8f2')+c(0,-18,14,'#4a3063','stroke="#e6d8f2"');
+return ''}
+/* 画面ではマイクの形 */
+function micPic(x,y,left){return `<g transform="translate(${x} ${y}) rotate(${left?-75:20})"><path d="M-6.5 -3h13l-3 25h-7z" fill="#24201e"/><rect x="-1.5" y="3" width="3" height="6" rx="1.5" fill="#c5cbd0"/><circle cy="-12" r="10" fill="#c5cbd0" stroke="#24201e" stroke-width="2"/><path d="M-7 -17l12 12M-9 -11l8 8M-1 -21l9 9M7 -17l-12 12M9 -11l-8 8M1 -21l-9 9" stroke="#5c646b" stroke-width="1.2"/><rect x="-9" y="-6" width="18" height="5" rx="2" fill="#24201e"/></g>`}
+/* ドキュメントでは紙のPAシートと同じ記号:丸を矢印が通る。矢印の先が歌う人 */
+function mic(x,y,left){return `<g stroke="#1b1512" stroke-width="2.5" fill="none" transform="translate(${x} ${y})${left?' rotate(-90)':''}"><path d="M0 22v-36"/><circle r="9"/><path d="M0 -24l-6 11h12z" fill="#1b1512" stroke="none"/></g>`}
+const drums=(x,y)=>`<g stroke="#1b1512" stroke-width="1.5"><path d="M${x-52} ${y}l6-46M${x+52} ${y}l-6-50" stroke-width="3"/><ellipse cx="${x-46}" cy="${y-47}" rx="21" ry="5" fill="#e9c34f"/><ellipse cx="${x+46}" cy="${y-52}" rx="23" ry="6" fill="#e9c34f"/><rect x="${x-31}" y="${y-54}" width="27" height="19" rx="4" fill="#c22f2f"/><rect x="${x+4}" y="${y-54}" width="27" height="19" rx="4" fill="#c22f2f"/><rect x="${x-46}" y="${y-28}" width="24" height="15" rx="3" fill="#eee"/><rect x="${x+23}" y="${y-30}" width="27" height="26" rx="4" fill="#c22f2f"/><circle cx="${x}" cy="${y-18}" r="22" fill="#c22f2f"/><circle cx="${x}" cy="${y-18}" r="17" fill="#f7f1ea"/></g>`;
+const MARK='<circle r="11" fill="#fff" stroke="#1b1512" stroke-width="1.5"/><path d="M-6 0h12M0 -6v12M-4 -2.5l-2.5 2.5l2.5 2.5M4 -2.5l2.5 2.5l-2.5 2.5M-2.5 -4l2.5 -2.5l2.5 2.5M-2.5 4l2.5 2.5l2.5 -2.5" fill="none" stroke="#1b1512" stroke-width="1.5"/>';
+/* 置き場所の計算。動かせる物(追加アンプとキーボード)は、ほかの物と重ならない一番近い場所に置く。free=trueは画面用で、指で動かした物は重なっていてもそのまま */
+const tw=(t,z)=>[...String(t)].reduce((a,c)=>a+(c.charCodeAt(0)<256?.57:1)*z,0);
+const nmics=k=>s.pos[k].mic+s.xm.filter(m=>m.k===k).length;
+function micAt(k){const n=nmics(k),sy=s.sync.on&&s.sync.k===k,w=Math.min(sy?34:46,(sy?56:92)/(n-1||1)),h=Math.min(38,60/(n-1||1));return Array.from({length:n},(_,i)=>k==='D'?[268,42+(i-(n-1)/2)*h]:[X[k]+(sy?18:0)+(i-(n-1)/2)*w,297])}
+function layout(free){const B=[[122,2,232,99]];
+for(const k of 'LCR'){if(s.amps[k]){const y=k==='C'?182:166;B.push([X[k]-35,y-68,X[k]+35,y+19])}const w=Math.max(tw([...(s.pos[k].name||s.pos[k].part)].slice(0,8).join(''),15),tw(s.pos[k].part,13))/2+2;B.push([X[k]-w,214,X[k]+w,244])}
+for(const k of 'LCRD')for(const [x,y] of micAt(k))B.push(k==='D'?[242,y-14,326,y+22]:[x-15,273,x+15,336]);
+if(s.sync.on)B.push(s.sync.k==='D'?[36,34,84,78]:[X[s.sync.k]-67,290,X[s.sync.k]-22,336]);
+const I=[...s.xa.map((a,i)=>({id:'xa'+i,e:a,x:a.x??X[a.k]+(a.k==='R'?-66:66),y:a.y??(a.k==='C'?182:166),b:[31,43,18]})),...(s.keys.on?[{id:'keys',e:s.keys,x:s.keys.x??X[s.keys.k],y:s.keys.y??247,b:[40,2,20]}]:[])].sort((a,b)=>(a.e.o||0)-(b.e.o||0)),out={};
+for(const {id,e,x,y,b:[w,u,d]} of I){if(free&&e.x!=null){out[id]=[x,y];continue}let best=null,bd=1e9;const go=(a,c)=>{const q=(a-x)**2+(c-y)**2;if(q<bd&&!B.some(r=>a-w<r[2]&&a+w>r[0]&&c-u<r[3]&&c+d>r[1])){bd=q;best=[a,c]}};
+if(x-w>=3&&x+w<=397&&y-u>=3&&y+d<=340)go(x,y);if(bd)for(let c=3+u;c<=340-d;c+=3)for(let a=3+w;a<=397-w;a+=3)go(a,c);
+const p=out[id]=best||[x,y];B.push([p[0]-w-1,p[1]-u-1,p[0]+w+1,p[1]+d+1])}return out}
+function stage(){const LO=layout(true);const T=(x,y,t,z=14,e='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-weight="700" fill="#1b1512" ${e}>${esc(t)}</text>`,cut=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('')+'…':t;
+let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 382" width="400" height="382" font-family="Zen Kaku Gothic New,Hiragino Sans,Noto Sans CJK JP,sans-serif"><rect width="400" height="382" fill="#dca56f"/>`;
+const nm=(k,x,y)=>{const q=s.pos[k];return T(x,y,cut(q.name||q.part,8),15)+T(x,y+15,cut(q.part,8),13,'fill-opacity=".8"')};
+o+=drums(178,62)+nm('D',178,80);
+for(const k of 'LCR')o+=nm(k,X[k],227);
+const mv=(d,x,y,w,up,dn,g)=>d?`<g data-d="${d}" data-x="${x}" data-y="${y}">${g}<rect x="${x-w}" y="${y-up}" width="${w*2}" height="${up+dn}" fill="#fff" fill-opacity="0"/><g transform="translate(${Math.min(386,x+w)} ${Math.max(13,y-up)})">${MARK}</g></g>`:g;
+const fit=(t,w)=>{let z=0,r='';for(const c of t){z+=c.charCodeAt(0)<256?7:13;if(z>w)return r.trimEnd()+'…';r+=c}return r};
+for(const k of 'LCR'){const a=s.amps[k],y=k==='C'?182:166;if(a)o+=`<g transform="translate(${X[k]} ${y})">${amp(a,0,0)}</g>`+T(X[k],y+16,AMP[a],13)}
+s.xa.forEach((a,j)=>{const [x,y]=LO['xa'+j];o+=mv('xa'+j,x,y,28,42,3,`<g transform="translate(${x} ${y}) scale(.82)">${amp('ot',0,0)}</g>`+T(x,y+16,fit(a.t||'自前',66),13))});
+const sy=k=>s.sync.on&&s.sync.k===k;
+for(const k of 'LCRD'){const ml=[...(s.pos[k].mic?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],n=ml.length,D=k==='D',y=D?70:320,w=n<2?0:Math.min(D?32:sy(k)?40:50,(D?34:sy(k)?62:92)/(n-1)),c=D?0:X[k]+(sy(k)?12:0);
+const at=micAt(k);ml.forEach((m,i)=>{const [mx,my]=at[i];o+=micPic(mx,my,D)+(D&&n>2?'':T(mx,my+(D?20:36),SH[m.role],13))})}
+if(s.keys.on){const K=s.keys,[cx,y]=LO.keys,x=cx-36;o+=mv('keys',cx,y,39,2,20,`<rect x="${x}" y="${y}" width="72" height="18" rx="2" fill="#24201e"/><rect x="${x+3}" y="${y+4}" width="66" height="12" fill="#fff"/>`+Array.from({length:10},(_,i)=>`<path d="M${x+9+i*6} ${y+4}v12" stroke="#24201e" stroke-width=".7"/>`+(i%7===2||i%7===6?'':`<rect x="${x+7+i*6}" y="${y+4}" width="4" height="7" fill="#24201e"/>`)).join(''))}
+if(s.sync.on){const D=s.sync.k==='D',x=D?60:X[s.sync.k]-49,y=D?58:314;o+=`<rect x="${x-13}" y="${y-20}" width="26" height="18" rx="2" fill="#24201e"/><rect x="${x-10.5}" y="${y-17.5}" width="21" height="13" fill="#9fd8ef"/><path d="M${x-13} ${y-2}h26l4 5h-34z" fill="#c5cbd0" stroke="#24201e"/>`+T(x,y+17,'同期',13)}
+o+=`<rect y="346" width="400" height="36" fill="#1b1512"/>`+[['L','下手'],['C','センター'],['R','上手']].map(([k,t])=>`<text x="${X[k]}" y="369" font-size="15" text-anchor="middle" font-weight="700" fill="#fff">${t}</text>`).join('');
+return o+'</svg>'}
+
+const btn=(a,v,on,h,e='')=>`<button data-a="${a}" data-v="${esc(v)}" id="${a}-${esc(v)}" aria-pressed="${!!on}" ${e}>${h}</button>`;
+const SZ=[['10','小'],['12','中'],['13','大']];
+function panel(){const q=s.pos[cur],sl=(w,m,v,o,l)=>`<select data-w="${w}" data-m="${m}" id="${w}-${m}" aria-label="${l}">${o.map(([a,t])=>`<option value="${a}" ${a===v?'selected':''}>${t}</option>`).join('')}</select>`,gear=(f,n,ks,ph)=>`<h2>${n}</h2><div class="seg">${['なし','あり'].map((t,v)=>`<button data-a="gon" data-k="${f}" data-v="${v}" id="${f}-${v}" aria-label="${n} ${t}" aria-pressed="${s[f].on===v}">${t}</button>`).join('')}</div>`+(s[f].on?`<div class="ln" style="margin-top:8px"><span>置く場所</span><div class="seg">${[...ks].map(k=>`<button data-a="gat" data-k="${f}" data-v="${k}" id="${f}-${k}" aria-pressed="${s[f].k===k}">${POS[k]}</button>`).join('')}</div></div><input id="${f}t" data-y="${f}" value="${esc(s[f].t)}" placeholder="${ph}" aria-label="${n} ${ph}">`:''),ex=(f,ph,ks)=>s[f].map((e,i)=>`<div class="ex"><input id="${f}${i}" data-x="${f}" data-i="${i}" value="${esc(e.t)}" placeholder="${ph}" aria-label="${ph}"><button data-a="rmx" data-v="${f}" data-i="${i}" id="rm${f}${i}" aria-label="追加した行を消す">×</button><div class="seg">${[...ks].map(k=>`<button data-a="atx" data-v="${f}" data-i="${i}" data-k="${k}" id="at${f}${i}${k}" aria-pressed="${e.k===k}">${POS[k]}</button>`).join('')}</div></div>`).join(''),ln=(k,h)=>`<div class="ln"><span>${POS[k]}</span>${h}</div>`,b=(a,k,v,on,h)=>`<button data-a="${a}" data-k="${k}" data-v="${v}" id="${a}-${k}-${v}" aria-pressed="${on}" aria-label="${POS[k]} ${h.replace(/<.*>/,'')}">${h}</button>`;
+$('pn').innerHTML='<h2>メンバー</h2>'+['L','C','R','D'].map(k=>ln(k,`<div class="who"><input id="name-${k}" data-q="name" data-k="${k}" value="${esc(s.pos[k].name)}" autocomplete="off" placeholder="名前" aria-label="${POS[k]}の名前">${k==='D'?'':`<select id="part-${k}" data-q="part" data-k="${k}" aria-label="${POS[k]}の担当">${PARTS.map(t=>`<option ${t===s.pos[k].part?'selected':''}>${t}</option>`).join('')}</select>`}</div>`)).join('')+'<h2>アンプ</h2>'+['L','C','R'].map(k=>ln(k,`<div class="seg pics">${Object.entries(AMP).map(([a,t])=>b('amp',k,a,s.amps[k]===a,`<svg viewBox="-40 -70 80 74" aria-hidden="true">${amp(a,0,0)}</svg>${t}`)).join('')+b('amp',k,'',!s.amps[k],'なし')}</div>`)).join('')+ex('xa','アンプの名前(自前など)','LCR')+`<button data-a="addx" data-v="xa" id="addxa" ${s.xa.length>2?'disabled':''}>+ アンプを追加</button>`
++'<h2>マイク</h2>'+['L','C','R','D'].map(k=>{const q=s.pos[k];return `<div class="mc"><span>${POS[k]}</span><div class="seg">${[['no','なし'],['main','メイン'],['cho','コーラス']].map(([v,t])=>b('mic',k,v,v===(q.mic?q.role:'no'),t)).join('')}</div></div>`}).join('')
++s.xm.map((m,i)=>`<div class="mc x">${sl('k',i,m.k,Object.entries(POS),'追加マイクの場所')}${sl('role',i,m.role,Object.entries(ROLE),'追加マイクの役割')}<button data-a="rmx" data-v="xm" data-i="${i}" id="rmxm${i}" aria-label="追加したマイクを消す">×</button>${m.role==='etc'?`<input id="xm${i}" data-x="xm" data-i="${i}" value="${esc(m.t)}" placeholder="何の音を拾うか" aria-label="何の音を拾うか">`:''}</div>`).join('')+`<button data-a="addx" data-v="xm" id="addxm" ${s.xm.length>3?'disabled':''}>+ マイクを追加</button>`
++gear('keys','キーボード','LCR','弾く人の名前')+gear('sync','同期音源','LCRD','例 PCからLR、クリックはドラムだけ')
++`<h2>返し</h2><div class="seg top">${Object.entries(POS).map(([k,t])=>btn('pos',k,k===cur,t)).join('')}</div><div class="lvs">${src().map(([n])=>`<div>${n}${SZ.map(([v,l])=>`<button data-a="lv" data-n="${n}" data-v="${v}" id="lv-${n}-${v}" aria-label="${n} ${l}" aria-pressed="${q.lv[n]===v}">${l}</button>`).join('')}</div>`).join('')}</div>`
++(q.lv['その他']?`<input id="lvx" data-q="lvx" data-k="${cur}" value="${esc(q.lvx)}" placeholder="その他の中身" aria-label="その他の中身" style="margin-top:8px">`:'')}
+const total=()=>s.songs.filter(x=>x.t||x.mc).reduce((a,x)=>a+(+x.m||0),0);
+function tot(){const n=total();$('total').textContent=n?`合計${n}分`:''}
+function songs(){let n=0;$('se').innerHTML=`<div class="ln" style="margin:0"><span>SE</span><div class="seg">${['なし','あり'].map((t,v)=>`<button data-a="gon" data-k="se" data-v="${v}" id="se-${v}" aria-label="SE ${t}" aria-pressed="${s.se.on===v}">${t}</button>`).join('')}</div></div>`+(s.se.on?`<input id="set" data-y="se" value="${esc(s.se.t)}" placeholder="SEの曲名、流す方法(スマホ・PCなど)" aria-label="SEの曲名、流す方法">`:'');$('songs').innerHTML=s.songs.map((x,i)=>`<div class="song"><b>${x.mc?'':++n}</b>${x.mc?'<strong>MC</strong>':`<input id="t${i}" data-s="t" data-i="${i}" value="${esc(x.t)}" placeholder="曲名" aria-label="${n}曲目の曲名">`}<input id="m${i}" data-s="m" data-i="${i}" value="${esc(x.m)}" placeholder="分" inputmode="numeric" aria-label="分数"><button data-a="up" data-i="${i}" id="up${i}" aria-label="1つ上へ" ${i?'':'disabled'}>↑</button><button data-a="rm" data-i="${i}" id="rm${i}" aria-label="この行を消す">×</button>${x.mc?'':`<input class="rq" id="r${i}" data-s="r" data-i="${i}" value="${esc(x.r)}" placeholder="要望(リバーブなど)" aria-label="${n}曲目の要望">`+(s.sync.on?`<button class="sy" data-a="sy" data-i="${i}" id="sy${i}" aria-label="${n}曲目の同期" aria-pressed="${!!x.sy}">同期</button>`:'')}</div>`).join('');$('add').disabled=n>=8;$('mc').disabled=s.songs.length-n>=4}
+function draw(){$('hint').hidden=!s.xa.length&&!s.keys.on;$('floor').innerHTML=stage()}
+function save(){try{localStorage.setItem('pasheet1',JSON.stringify(s))}catch{}}
+function keep(f){const i=document.activeElement?.id,y=scrollY;f();scrollTo(0,y);if(i)$(i)?.focus({preventScroll:true})}
+function all(){document.querySelectorAll('[data-f]').forEach(e=>e.value=s[e.dataset.f]);draw();panel();songs();tot()}
+const say=t=>$('msg').textContent=t;
+const MM=m=>s.pos[m]||s.xm[m];
+const act={pos(d){cur=d.v},amp(d){const o=[...'LCR'].find(k=>k!==d.k&&d.v&&s.amps[k]===d.v);if(o)s.amps[o]=s.amps[d.k];s.amps[d.k]=d.v},gon(d){s[d.k].on=+d.v},gat(d){const e=s[d.k];e.k=d.v;delete e.x;delete e.y;delete e.o},addx(d){s[d.v].push(d.v==='xa'?{t:'',k:'R'}:{t:'',k:'R',role:'cho'})},rmx(d){s[d.v].splice(d.i,1)},atx(d){const e=s[d.v][d.i];e.k=d.k;delete e.x;delete e.y;delete e.o},mic(d){const q=s.pos[d.k];q.mic=d.v==='no'?0:1;if(q.mic)q.role=d.v},
+lv(d){const l=s.pos[cur].lv;l[d.n]===d.v?delete l[d.n]:l[d.n]=d.v},
+add(){s.songs.push({t:'',r:'',m:''})},mc(){s.songs.push({mc:1,t:'',r:'',m:''})},up(d){const i=+d.i;if(i)[s.songs[i-1],s.songs[i]]=[s.songs[i],s.songs[i-1]]},sy(d){const x=s.songs[d.i];x.sy=x.sy?0:1},rm(d){s.songs.splice(d.i,1)},
+reset(){if(!arm){arm=1;$('reset').textContent='もう一度押すと消えます';setTimeout(()=>{arm=0;$('reset').textContent='入力を全部消す'},4000);return}arm=0;$('reset').textContent='入力を全部消す';s=fresh();cur='C';say('')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const w={go,share,dl}[b.dataset.a];if(w)return void w();stale();act[b.dataset.a](b.dataset);keep(all);if(b.dataset.a==='add')$('t'+(s.songs.length-1))?.focus();save()});
+/* 追加したアンプとキーボードを絵の上で動かす */
+let drag=null;const fl=$('floor');$('hint').querySelector('svg').innerHTML=MARK;
+fl.addEventListener('touchstart',e=>{if(e.target.closest('[data-d]'))e.preventDefault()},{passive:false});
+fl.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-d]');if(!g||drag)return;drag={g,id:e.pointerId,d:g.dataset.d,x:e.clientX,y:e.clientY,z:400/fl.querySelector('svg').getBoundingClientRect().width,o:[+g.dataset.x,+g.dataset.y]};fl.setPointerCapture(e.pointerId)});
+fl.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.d!=='keys',C=(v,l,h)=>Math.round(Math.min(h,Math.max(l,v)));drag.n=[C(drag.o[0]+(e.clientX-drag.x)*drag.z,a?32:41,a?368:359),C(drag.o[1]+(e.clientY-drag.y)*drag.z,a?48:6,a?326:320)];drag.g.setAttribute('transform',`translate(${drag.n[0]-drag.o[0]} ${drag.n[1]-drag.o[1]})`)});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const {d,n}=drag;drag=null;if(n&&e.type==='pointerup'){const q=d==='keys'?s.keys:s.xa[+d.slice(2)];stale();[q.x,q.y]=n;q.o=Date.now();q.k=zone(q.x)}keep(all);save()};
+fl.addEventListener('pointerup',drop);fl.addEventListener('pointercancel',drop);
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.w)return;MM(d.m)[d.w]=e.target.value;keep(all);save()});
+document.addEventListener('input',e=>{stale();const d=e.target.dataset,v=e.target.value;if(d.f)s[d.f]=v;else if(d.y)s[d.y].t=v;else if(d.x){s[d.x][d.i].t=v;draw()}else if(d.q){s.pos[d.k][d.q]=v;draw()}else if(d.s){s.songs[d.i][d.s]=v;}tot();save()});
+
+function plan(){const LO=layout();const T=(x,y,t,z=14,b=700)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-weight="${b}" fill="#000">${esc(t)}</text>`,
+fit=(t,w)=>{let z=0,r='';for(const c of t){z+=c.charCodeAt(0)<256?7.2:13;if(z>w)return r.trimEnd()+'…';r+=c}return r},
+box=(x,y,w,h,t,z=13)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`+T(x,y+z*.36,fit(t,w-6),z);
+/* アンプの箱: 画面の絵と同じ場所に置き、名前は箱の中で折り返す */
+ab=(x,y,w,t,z)=>{const wd=q=>[...q].reduce((a,ch)=>a+(ch.charCodeAt(0)<256?.56:1)*z,0),L=[''];for(const u of t.match(/[\x21-\x7e]+|\s|[^\x00-\x7f]/g)||[])for(const v of wd(u)>w-4?[...u]:[u]){if(wd(L.at(-1)+v)>w-4)L.push('');L[L.length-1]+=v}if(L.length>3){L.length=3;L[2]=L[2].slice(0,-1)+'…'}const h=Math.max(32,L.length*(z+2)+6);
+return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`+L.map((l,i)=>T(x,y+z*.36+(i-(L.length-1)/2)*(z+2),l.trim(),z)).join('')};
+let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 350" width="400" height="350" font-family="Hiragino Sans,Noto Sans CJK JP,sans-serif"><rect width="400" height="350" fill="#fff"/><rect x="1" y="1" width="398" height="348" fill="none" stroke="#000" stroke-width="1.5"/>`;
+const nm=(k,y)=>{const q=s.pos[k];return T(X[k],y,fit(q.name||q.part,120),15)};
+o+=box(178,34,92,36,'Dr',18)+T(178,68,fit(s.pos.D.name,130),15);
+for(const k of 'LCR'){if(s.amps[k])o+=ab(X[k],(k==='C'?182:166)-22,68,AMP[s.amps[k]],12);o+=nm(k,230)}
+s.xa.forEach((a,i)=>{const [x,y]=LO['xa'+i];o+=ab(x,y-14,60,a.t||'自前',11)});
+if(s.keys.on)o+=box(LO.keys[0],LO.keys[1]+9,72,20,'Key');
+if(s.sync.on)o+=s.sync.k==='D'?box(60,48,46,24,'同期'):box(X[s.sync.k]-42,297,38,22,'同期');
+for(const k of 'LCRD'){const D=k==='D',ml=[...(s.pos[k].mic?[s.pos[k]]:[]),...s.xm.filter(m=>m.k===k)],at=micAt(k);
+ml.forEach((m,i)=>{const x=at[i][0],y=at[i][1]-(D?0:6);o+=mic(x,y,D)+(D?T(x+42,y+5,SH[m.role],13):T(x,y+35,SH[m.role],13))})}
+return o+['L','C','R'].map(k=>T(X[k],344,POS[k],12,500)).join('')+'</svg>'}
+/* A4の紙面をキャンバスに描き、1ページのPDFにする。単位はポイント(A4=595x842) */
+const Z=3,FF='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif';
+async function planImg(){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(plan().replace('width="400" height="350"','width="1600" height="1400"'));await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('image'))});return im}
+async function sheet(){const cv=document.createElement('canvas');cv.width=595*Z;cv.height=842*Z;const c=cv.getContext('2d'),im=await planImg();
+const font=(z,b)=>c.font=`${b?700:400} ${z}px ${FF}`;
+const wrap=(t,w,first=0)=>{const L=[];for(const p of String(t??'').split('\n')){let l='',x=L.length?0:first;for(const u of p.match(/[\x21-\x7e]+|[^\x21-\x7e]:?/g)||[]){for(const v of c.measureText(u).width>w?[...u]:[u]){if(x+c.measureText(l+v).width>w&&(l||x)){L.push(l);l='';x=0}l+=v}}L.push(l)}return L};
+/* cell: {w,k:見出し,t:文字,z:大きさ,b:太字,al,fill} */
+const row=(y,cells,min,dry)=>{let h=min;const P=cells.map(q=>{let kw=0;if(q.k){font(7.5);kw=c.measureText(q.k).width+6}font(q.z||10,q.b);const L=wrap(q.t,q.w-9,kw),lh=(q.z||10)*1.3;h=Math.max(h,L.length*lh+5);return{q,kw,L,lh}});
+if(!dry){let x=35;for(const {q,kw,L,lh} of P){if(q.fill){c.fillStyle=q.fill;c.fillRect(x,y,q.w,h)}c.strokeStyle='#444';c.lineWidth=.7;c.strokeRect(x,y,q.w,h);const y0=y+(h-L.length*lh)/2+lh/2;if(q.k){font(7.5);c.fillStyle='#666';c.textAlign='left';c.fillText(q.k,x+4.5,y0+.5)}font(q.z||10,q.b);c.fillStyle='#000';c.textAlign=q.al||'left';L.forEach((l,i)=>c.fillText(l,q.al==='center'?x+q.w/2:q.al==='right'?x+q.w-4.5:x+4.5+(i?0:kw),y0+i*lh));x+=q.w}}return y+h};
+const H='#efeae6',M='#f5f1ee',on=s.sync.on,W=525,kv=(w,k,t)=>({w,k,t,z:11,b:1}),hd=(w,t)=>({w,t,z:8.5,b:1,al:'center',fill:H});
+const mem=[...'LCRD'].map(k=>s.pos[k]).filter(q=>q.name).map(q=>`${q.name}(${q.part})`).concat(s.keys.on&&s.keys.t?s.keys.t+'(キーボード)':[]).join('、');
+const used=s.songs.filter(x=>x.t||x.r||x.mc),G=on?[25,200,215,35,50]:[25,215,235,0,50],src2=src(),lw=(W-60)/src2.length,LVN={10:'小',12:'中',13:'大'};
+const paint=dry=>{let y=32,no=0;const r=(cells,min)=>y=row(y,cells.filter(q=>q.w),min,dry);
+r([kv(350,'バンド名',s.band),kv(175,'出演日',s.date.replaceAll('-','/'))],21);r([kv(350,'メンバー',mem),kv(175,'演奏時間',s.slot)],21);r([kv(350,'SE',s.se.on?'あり':'なし'),kv(175,'同期音源',on?'あり':'なし')],21);y+=7;
+r([hd(G[0],''),hd(G[1],'曲名'),hd(G[2],'要望(リバーブ等)'),hd(G[3],'同期'),hd(G[4],'時間(分)')],15);
+if(s.se.on)r([{w:G[0],t:'',fill:M},{w:G[1],t:'SE',z:11,b:1,fill:M},{w:W-G[0]-G[1],t:s.se.t,z:9.5,fill:M}],19);
+for(const x of used){const f=x.mc?M:'';r([{w:G[0],t:x.mc?'':++no,b:1,al:'center',fill:f},{w:G[1],t:x.mc?'MC':x.t,z:11,b:1,fill:f},{w:G[2],t:x.r,z:9.5,fill:f},{w:G[3],t:!x.mc&&x.sy?'○':'',b:1,al:'center',fill:f},{w:G[4],t:x.m,al:'center',fill:f}],19)}
+if(used.length)r([{w:W-50,t:'合計',z:9,al:'right'},{w:50,t:total()||'',b:1,al:'center'}],15);y+=14;
+if(!dry){font(10,1);c.fillStyle='#000';c.textAlign='left';c.fillText('返しの要望',35,y-5);const w=c.measureText('返しの要望').width;font(7.5);c.fillStyle='#666';c.fillText('空欄=指定なし',41+w,y-4.5)}y+=2;
+r([hd(60,''),...src2.map(([n])=>hd(lw,n))],15);for(const k of 'RCLD')r([{w:60,t:POS[k],z:9,b:1,fill:H},...src2.map(([n])=>{const v=LVN[s.pos[k].lv[n]]||'',x=n==='その他'&&v?s.pos[k].lvx:'';return{w:lw,t:v+(x?'\n'+x:''),z:x?7.5:10,b:1,al:'center'}})],17);y+=7;
+r([kv(W,'要望・持ち込み機材',s.out)],24);
+r([kv(W,'使用機材',[...'LCR'].filter(k=>s.amps[k]).map(k=>`${POS[k]}:${s.amps[k]==='hk'?'hartke(ベースアンプ)':AMP[s.amps[k]]}`).concat(s.xa.map(a=>`${POS[a.k]}:${a.t?a.t+'(自前)':'自前のアンプ'}`)).join('、'))],19);
+r([kv(W,'マイク',[...'LCRD'].filter(k=>s.pos[k].mic).map(k=>`${POS[k]}:${ROLE[s.pos[k].role]}`).concat(s.xm.map(m=>`${POS[m.k]}:${m.role==='etc'&&m.t?m.t:ROLE[m.role]}`)).join('、'))],19);
+if(on)r([kv(W,'同期の機材',POS[s.sync.k]+(s.sync.t?' '+s.sync.t:''))],19);
+r([kv(W,'キーボード',s.keys.on?`あり(${POS[s.keys.k]})${s.keys.t?' '+s.keys.t:''}`:'なし')],19);return y+8};
+c.setTransform(Z,0,0,Z,0,0);c.textBaseline='middle';const top=paint(true),ph=Math.max(200,Math.min(330,814-top)),k=Math.min(1,814/(top+ph));
+c.fillStyle='#fff';c.fillRect(0,0,595,842);c.setTransform(Z*k,0,0,Z*k,Z*(1-k)*297.5,0);const y=paint(false),pw=ph*400/350;c.drawImage(im,297.5-pw/2,y,pw,ph);return cv}
+function pdf(jpg,w,h){const e=new TextEncoder(),P=[],off=[];let n=0;const add=d=>{const b=typeof d==='string'?e.encode(d):d;P.push(b);n+=b.length},obj=(i,d,st)=>{off[i]=n;add(`${i} 0 obj\n${d}\n`);if(st){add('stream\n');add(st);add('\nendstream\n')}add('endobj\n')};
+const cs=e.encode('q 595 0 0 842 0 0 cm /I Do Q');add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');obj(4,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);obj(5,`<</Length ${cs.length}>>`,cs);
+const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(P,{type:'application/pdf'})}
+let file=null,saver=null;const inApp=!!window.claude;
+if(inApp)Promise.resolve(window.claude.use?.('downloads')).then(d=>{saver=d;if(file)ways()}).catch(()=>{});
+function ways(){const sh=!inApp&&!!navigator.canShare?.({files:[file]});$('share').hidden=!sh;$('dl').hidden=inApp&&!saver;$('long').hidden=!(inApp&&!saver);$('out2').hidden=false}
+const stale=()=>{file=null;$('out2').hidden=true;say('')};
+window.buildPdf=async()=>{const cv=await sheet(),u=cv.toDataURL('image/jpeg',.92),j=Uint8Array.from(atob(u.split(',')[1]),x=>x.charCodeAt(0));return{u,b:pdf(j,cv.width,cv.height)}};
+async function go(){const b=$('go');if(b.disabled)return;b.disabled=true;say('作っています…');try{const {u,b:bl}=await window.buildPdf(),nm=['PAシート',s.band.trim(),s.date].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g,'_')+'.pdf';file=new File([bl],nm,{type:'application/pdf'});$('pv').src=u;say('できました');ways();$('msg').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){say('PDFを作れませんでした。もう一度押してください。')}finally{b.disabled=false}}
+async function share(){if(!file)return;try{await navigator.share({files:[file],title:file.name})}catch(e){if(e.name!=='AbortError')say('送れませんでした。「保存する」を使ってください。')}}
+async function dl(){if(!file)return;if(inApp){try{await saver.save({filename:file.name,data:file})}catch(e){say('保存されませんでした。')}return}const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const start=d=>{let v=d?.s;if(!v)try{v=JSON.parse(localStorage.getItem('pasheet1'))}catch{}if(v?.pos&&v.songs){s={...fresh(),...v};s.out=[s.out,s.gear,s.extra].filter(Boolean).join('、');s.gear=s.extra='';s.amps={...fresh().amps,...v.amps};{const l=Object.values(s.amps).filter(Boolean);if(new Set(l).size<l.length)s.amps=fresh().amps}s.sync={...fresh().sync,...v.sync};s.keys={...fresh().keys,...v.keys};s.se={...fresh().se,...v.se};s.xm=s.xm.map(m=>({role:'cho',...m}));for(const k in s.pos){const q=s.pos[k];q.role??=k==='C'?'main':'cho';if(+q.mic===2)s.xm.push({t:'',k,role:'cho'});q.mic=q.mic?1:0}for(const q of Object.values(s.pos))for(const n in q.lv){if(q.lv[n]==='14')q.lv[n]='13';if(q.lv[n]==='×')delete q.lv[n]}while(s.songs.length>1&&!s.songs.at(-1).mc&&!s.songs.at(-1).t&&!s.songs.at(-1).r)s.songs.pop()}if(POS[d?.cur])cur=d.cur;all()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,cur}));all();hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
