@@ -84,7 +84,7 @@ if(x-w>=3&&x+w<=397&&y-u>=3&&y+d<=340)go(x,y);if(bd)for(let c=3+u;c<=340-d;c+=3)
 const p=out[id]=best||[x,y];B.push([p[0]-w-1,p[1]-u-1,p[0]+w+1,p[1]+d+1])}return out}
 function stage(){const LO=layout(true);const T=(x,y,t,z=14,e='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" font-weight="700" fill="#1b1512" ${e}>${esc(t)}</text>`,cut=(t,n)=>[...t].length>n?[...t].slice(0,n-1).join('')+'…':t;
 let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 382" width="400" height="382" font-family="Zen Kaku Gothic New,Hiragino Sans,Noto Sans CJK JP,sans-serif"><rect width="400" height="382" fill="#dca56f"/>`;
-const nm=(k,x,y)=>{const q=s.pos[k];return T(x,y,cut(q.name||q.part,8),15)+T(x,y+15,cut(q.part,8),13,'fill-opacity=".8"')};
+const nm=(k,x,y)=>{const q=s.pos[k];return T(x,y,cut(q.name||q.part,8),15)+(q.name?T(x,y+15,cut(q.part,8),13,'fill-opacity=".8"'):'')};
 o+=drums(178,62)+nm('D',178,80);
 for(const k of 'LCR')o+=nm(k,X[k],227);
 const mv=(d,x,y,w,up,dn,g)=>d?`<g data-d="${d}" data-x="${x}" data-y="${y}">${g}<rect x="${x-w}" y="${y-up}" width="${w*2}" height="${up+dn}" fill="#fff" fill-opacity="0"/><g transform="translate(${Math.min(386,x+w)} ${Math.max(13,y-up)})">${MARK}</g></g>`:g;
